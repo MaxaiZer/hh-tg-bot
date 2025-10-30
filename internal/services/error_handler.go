@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"github.com/maxaizer/hh-parser/internal/logger"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -20,7 +21,8 @@ func (e *errorHandler) Run(errors <-chan analysisError) {
 		total++
 		dbErr := e.vacancies.AddFailedToAnalyze(context.Background(), err.searchID, err.vacancyID, err.error.Error())
 		if dbErr != nil {
-			log.Errorf("couldn't add vacancy as failed to analyze: %v", dbErr)
+			log.WithField(logger.ErrorTypeField, logger.ErrorTypeDb).
+				Errorf("couldn't add vacancy as failed to analyze: %v", dbErr)
 		}
 		log.Infof("vacancy saved as failed to analyze, searchID: %v vacancyID: %v, error: %v",
 			err.searchID, err.vacancyID, err.error)
